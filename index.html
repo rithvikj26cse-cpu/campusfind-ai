@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusFind AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fc;
+      color: #172554;
+    }
+    header {
+      background: #123b80;
+      color: white;
+      padding: 24px 8%;
+    }
+    header h1 { margin: 0; }
+    header p { color: #dbeafe; }
+    main {
+      max-width: 950px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+    .hero {
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 4px 15px #0000000d;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .form, .item {
+      background: white;
+      padding: 22px;
+      margin-top: 20px;
+      border-radius: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 9px 0 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+    }
+    .hidden { display: none; }
+    .tag {
+      color: #1d4ed8;
+      font-weight: bold;
+    }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>CampusFind AI</h1>
+  <p>Smart Campus Lost & Found System</p>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Lost Something? Find It Here.</h2>
+    <p>A smarter way to reconnect students with their lost belongings.</p>
+    <div class="actions">
+      <button onclick="showForm('Lost')">I Lost Something</button>
+      <button onclick="showForm('Found')">I Found Something</button>
+    </div>
+  </section>
+
+  <section id="reportForm" class="form hidden">
+    <h2 id="formTitle">Report an Item</h2>
+    <form id="itemForm">
+      <label>Item name</label>
+      <input id="itemName" required placeholder="Example: Blue water bottle">
+
+      <label>Category</label>
+      <select id="category">
+        <option>Electronics</option>
+        <option>Books</option>
+        <option>Accessories</option>
+        <option>Stationery</option>
+        <option>Other</option>
+      </select>
+
+      <label>Description</label>
+      <textarea id="description" required
+        placeholder="Describe the item briefly"></textarea>
+
+      <button type="submit">Submit Report</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Recent Reports</h2>
+    <div id="reports">
+      <div class="item">
+        <span class="tag">FOUND</span>
+        <h3>Black Calculator</h3>
+        <p>Scientific calculator found near the library.</p>
+      </div>
+      <div class="item">
+        <span class="tag">LOST</span>
+        <h3>Blue Water Bottle</h3>
+        <p>Blue bottle lost somewhere on campus.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="form">
+    <h2>AI Smart Matching</h2>
+    <p>Check reports for similar item descriptions.</p>
+    <button onclick="findMatches()">Find Possible Matches</button>
+    <div id="matches"></div>
+  </section>
+</main>
+
+<footer>
+  CampusFind AI | A Student Innovation Project
+</footer>
+
+<script>
+  let reports = [
+    {type:"FOUND", name:"Black Calculator",
+     description:"Scientific calculator near library"},
+    {type:"LOST", name:"Blue Water Bottle",
+     description:"Blue bottle lost on campus"}
+  ];
+
+  let currentType = "Lost";
+
+  function showForm(type) {
+    currentType = type;
+    document.getElementById("formTitle").textContent =
+      "Report " + type + " Item";
+    document.getElementById("reportForm").classList.remove("hidden");
+    document.getElementById("reportForm").scrollIntoView();
+  }
+
+  document.getElementById("itemForm").addEventListener("submit",
+    function(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("itemName").value;
+      const description = document.getElementById("description").value;
+
+      reports.push({
+        type: currentType.toUpperCase(),
+        name: name,
+        description: description
+      });
+
+      displayReports();
+      this.reset();
+      document.getElementById("reportForm").classList.add("hidden");
+      alert("Report added successfully!");
+    }
+  );
+
+  function displayReports() {
+    const container = document.getElementById("reports");
+    container.innerHTML = "";
+
+    reports.forEach(item => {
+      container.innerHTML += `
+        <div class="item">
+          <span class="tag">${item.type}</span>
+          <h3>${item.name}</h3>
+          <p>${item.description}</p>
+        </div>`;
+    });
+  }
+
+  function findMatches() {
+    const lost = reports.filter(r => r.type === "LOST");
+    const found = reports.filter(r => r.type === "FOUND");
+    let output = "";
+
+    lost.forEach(l => {
+      found.forEach(f => {
+        const a = (l.name + " " + l.description).toLowerCase();
+        const b = (f.name + " " + f.description).toLowerCase();
+        const words = a.split(/\W+/).filter(w => w.length > 2);
+        const common = [...new Set(words)].filter(w => b.includes(w));
+        const score = words.length
+          ? Math.round(common.length / new Set(words).size * 100)
+          : 0;
+
+        if (score > 0) {
+          output += `<div class="item">
+            <h3>Possible Match: ${score}%</h3>
+            <p>Lost: ${l.name}</p>
+            <p>Found: ${f.name}</p>
+            <p>Demo similarity score, not an AI prediction.</p>
+          </div>`;
+        }
+      });
+    });
+
+    document.getElementById("matches").innerHTML =
+      output || "<p>No possible matches found yet.</p>";
+  }
+</script>
+
+</body>
+</html>
