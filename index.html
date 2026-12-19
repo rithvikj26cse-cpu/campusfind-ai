@@ -2,227 +2,237 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusFind AI</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f6fc;
-      color: #172554;
-    }
-    header {
-      background: #123b80;
-      color: white;
-      padding: 24px 8%;
-    }
-    header h1 { margin: 0; }
-    header p { color: #dbeafe; }
-    main {
-      max-width: 950px;
-      margin: 35px auto;
-      padding: 20px;
-    }
-    .hero {
-      background: white;
-      padding: 30px;
-      border-radius: 14px;
-      text-align: center;
-      box-shadow: 0 4px 15px #0000000d;
-    }
-    .actions {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 20px 0;
-    }
-    button {
-      background: #2563eb;
-      color: white;
-      border: 0;
-      padding: 12px 20px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    button:hover { background: #1d4ed8; }
-    .form, .item {
-      background: white;
-      padding: 22px;
-      margin-top: 20px;
-      border-radius: 12px;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 12px;
-      margin: 9px 0 16px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-    }
-    .hidden { display: none; }
-    .tag {
-      color: #1d4ed8;
-      font-weight: bold;
-    }
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #64748b;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusFind AI | Smart Lost & Found</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f6fb;color:#172554}
+header{background:#14234b;color:white;padding:25px 8%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{font-size:27px}
+header p{color:#cbd5e1;margin-top:6px}
+nav a{color:white;text-decoration:none;margin-left:18px;font-weight:bold}
+.hero{padding:55px 8%;background:linear-gradient(120deg,#172554,#3156a5);color:white}
+.hero h2{font-size:36px;margin-bottom:12px}
+.hero p{font-size:17px;color:#dbeafe;line-height:1.6}
+.container{max-width:1100px;margin:30px auto;padding:0 20px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:30px}
+.panel,.report{background:white;padding:23px;border-radius:14px;box-shadow:0 4px 16px #0000000b}
+.panel h3{margin-bottom:15px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+textarea{min-height:75px;resize:vertical}
+button{background:#3156a5;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+button:hover{background:#172554}
+.search{display:flex;gap:10px;align-items:center;margin:18px 0}
+.search input{margin:0}
+.report-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.report h3{margin:10px 0}
+.tag{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold;background:#e0e7ff;color:#263e83}
+.tag.found{background:#dcfce7;color:#166534}
+.report p{margin:9px 0;color:#475569;line-height:1.5}
+.match{background:#fff7db;padding:14px;border-radius:9px;margin:15px 0;color:#854d0e;line-height:1.5}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:650px){.actions{grid-template-columns:1fr}.hero h2{font-size:28px}nav a{margin-left:8px}.search{flex-direction:column}.search input,.search button{width:100%}}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>CampusFind AI</h1>
-  <p>Smart Campus Lost & Found System</p>
+<div>
+<h1>🔎 CampusFind AI</h1>
+<p>Smart Campus Lost & Found System</p>
+</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#report">Report</a>
+<a href="#recent">Recent Reports</a>
+</nav>
 </header>
 
-<main>
-  <section class="hero">
-    <h2>Lost Something? Find It Here.</h2>
-    <p>A smarter way to reconnect students with their lost belongings.</p>
-    <div class="actions">
-      <button onclick="showForm('Lost')">I Lost Something</button>
-      <button onclick="showForm('Found')">I Found Something</button>
-    </div>
-  </section>
+<section class="hero" id="home">
+<h2>Lost Something on Campus?</h2>
+<p>Don't worry! Report lost and found items and discover possible matches.<br>
+Helping students reconnect with their belongings.</p>
+</section>
 
-  <section id="reportForm" class="form hidden">
-    <h2 id="formTitle">Report an Item</h2>
-    <form id="itemForm">
-      <label>Item name</label>
-      <input id="itemName" required placeholder="Example: Blue water bottle">
+<main class="container">
 
-      <label>Category</label>
-      <select id="category">
-        <option>Electronics</option>
-        <option>Books</option>
-        <option>Accessories</option>
-        <option>Stationery</option>
-        <option>Other</option>
-      </select>
+<div id="matchArea"></div>
 
-      <label>Description</label>
-      <textarea id="description" required
-        placeholder="Describe the item briefly"></textarea>
+<section class="actions" id="report">
 
-      <button type="submit">Submit Report</button>
-    </form>
-  </section>
+<div class="panel">
+<h3>📢 Report a Lost Item</h3>
+<form id="lostForm">
+<label>Item name</label>
+<input id="lostName" placeholder="Example: Black calculator" required>
+<label>Description</label>
+<textarea id="lostDesc" placeholder="Describe the item..." required></textarea>
+<label>Last seen location</label>
+<input id="lostLocation" placeholder="Example: Library" required>
+<button type="submit">Submit Lost Report</button>
+</form>
+</div>
 
-  <section>
-    <h2>Recent Reports</h2>
-    <div id="reports">
-      <div class="item">
-        <span class="tag">FOUND</span>
-        <h3>Black Calculator</h3>
-        <p>Scientific calculator found near the library.</p>
-      </div>
-      <div class="item">
-        <span class="tag">LOST</span>
-        <h3>Blue Water Bottle</h3>
-        <p>Blue bottle lost somewhere on campus.</p>
-      </div>
-    </div>
-  </section>
+<div class="panel">
+<h3>📦 Report a Found Item</h3>
+<form id="foundForm">
+<label>Item name</label>
+<input id="foundName" placeholder="Example: Black calculator" required>
+<label>Description</label>
+<textarea id="foundDesc" placeholder="Describe the item..." required></textarea>
+<label>Found location</label>
+<input id="foundLocation" placeholder="Example: Classroom" required>
+<button type="submit">Submit Found Report</button>
+</form>
+</div>
 
-  <section class="form">
-    <h2>AI Smart Matching</h2>
-    <p>Check reports for similar item descriptions.</p>
-    <button onclick="findMatches()">Find Possible Matches</button>
-    <div id="matches"></div>
-  </section>
+</section>
+
+<section id="recent">
+<h2>📋 Recent Reports</h2>
+<div class="search">
+<input id="searchBox" placeholder="Search items or locations...">
+<select id="filter">
+<option value="all">All reports</option>
+<option value="lost">Lost items</option>
+<option value="found">Found items</option>
+</select>
+</div>
+<div class="report-list" id="reportList"></div>
+</section>
+
 </main>
 
 <footer>
-  CampusFind AI | A Student Innovation Project
+<p>CampusFind AI © 2026 | Smart Campus Lost & Found System</p>
+<p>Built to make campus life easier.</p>
 </footer>
 
 <script>
-  let reports = [
-    {type:"FOUND", name:"Black Calculator",
-     description:"Scientific calculator near library"},
-    {type:"LOST", name:"Blue Water Bottle",
-     description:"Blue bottle lost on campus"}
-  ];
+const starterReports = [
+{id:1,type:"lost",name:"Black Calculator",desc:"Scientific calculator with black cover",location:"Library",date:"Demo"},
+{id:2,type:"found",name:"Black Calculator",desc:"Black scientific calculator found near library",location:"Library",date:"Demo"},
+{id:3,type:"found",name:"Blue Water Bottle",desc:"Blue water bottle found in classroom",location:"Block A",date:"Demo"}
+];
 
-  let currentType = "Lost";
+let reports;
+try {
+ reports = JSON.parse(localStorage.getItem("campusFindReports")) || starterReports;
+} catch(e) {
+ reports = starterReports;
+}
 
-  function showForm(type) {
-    currentType = type;
-    document.getElementById("formTitle").textContent =
-      "Report " + type + " Item";
-    document.getElementById("reportForm").classList.remove("hidden");
-    document.getElementById("reportForm").scrollIntoView();
-  }
+function saveReports(){
+ localStorage.setItem("campusFindReports",JSON.stringify(reports));
+}
 
-  document.getElementById("itemForm").addEventListener("submit",
-    function(event) {
-      event.preventDefault();
+function clean(value){
+ return value.replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
 
-      const name = document.getElementById("itemName").value;
-      const description = document.getElementById("description").value;
+function words(text){
+ return text.toLowerCase().match(/[a-z0-9]+/g) || [];
+}
 
-      reports.push({
-        type: currentType.toUpperCase(),
-        name: name,
-        description: description
-      });
+function similarity(a,b){
+ const wa = [...new Set(words(a))];
+ const wb = [...new Set(words(b))];
+ if(!wa.length || !wb.length) return 0;
+ const common = wa.filter(w => wb.includes(w));
+ return Math.round(common.length / new Set([...wa,...wb]).size * 100);
+}
 
-      displayReports();
-      this.reset();
-      document.getElementById("reportForm").classList.add("hidden");
-      alert("Report added successfully!");
-    }
-  );
+function findMatches(){
+ const matches=[];
+ const lost=reports.filter(r=>r.type==="lost");
+ const found=reports.filter(r=>r.type==="found");
 
-  function displayReports() {
-    const container = document.getElementById("reports");
-    container.innerHTML = "";
+ lost.forEach(l=>{
+  found.forEach(f=>{
+   const score=similarity(l.name+" "+l.desc+" "+l.location,
+                          f.name+" "+f.desc+" "+f.location);
+   if(score>=25){
+    matches.push({l,f,score});
+   }
+  });
+ });
+ return matches.sort((a,b)=>b.score-a.score);
+}
 
-    reports.forEach(item => {
-      container.innerHTML += `
-        <div class="item">
-          <span class="tag">${item.type}</span>
-          <h3>${item.name}</h3>
-          <p>${item.description}</p>
-        </div>`;
-    });
-  }
+function render(){
+ const list=document.getElementById("reportList");
+ const query=document.getElementById("searchBox").value.toLowerCase();
+ const filter=document.getElementById("filter").value;
 
-  function findMatches() {
-    const lost = reports.filter(r => r.type === "LOST");
-    const found = reports.filter(r => r.type === "FOUND");
-    let output = "";
+ const filtered=reports.filter(r=>
+  (filter==="all"||r.type===filter) &&
+  (r.name+" "+r.desc+" "+r.location).toLowerCase().includes(query)
+ );
 
-    lost.forEach(l => {
-      found.forEach(f => {
-        const a = (l.name + " " + l.description).toLowerCase();
-        const b = (f.name + " " + f.description).toLowerCase();
-        const words = a.split(/\W+/).filter(w => w.length > 2);
-        const common = [...new Set(words)].filter(w => b.includes(w));
-        const score = words.length
-          ? Math.round(common.length / new Set(words).size * 100)
-          : 0;
+ list.innerHTML=filtered.length ? filtered.map(r=>`
+  <article class="report">
+   <span class="tag ${r.type==="found"?"found":""}">
+    ${r.type==="lost"?"LOST ITEM":"FOUND ITEM"}
+   </span>
+   <h3>${clean(r.name)}</h3>
+   <p>${clean(r.desc)}</p>
+   <p>📍 ${clean(r.location)}</p>
+   <small>Reported: ${clean(r.date)}</small>
+  </article>
+ `).join("") : "<p>No matching reports found.</p>";
 
-        if (score > 0) {
-          output += `<div class="item">
-            <h3>Possible Match: ${score}%</h3>
-            <p>Lost: ${l.name}</p>
-            <p>Found: ${f.name}</p>
-            <p>Demo similarity score, not an AI prediction.</p>
-          </div>`;
-        }
-      });
-    });
+ const matches=findMatches();
+ document.getElementById("matchArea").innerHTML=matches.length ? `
+  <div class="match">
+   <h3>🤖 Possible Matches Found</h3>
+   ${matches.slice(0,3).map(m=>`
+    <p><b>${clean(m.l.name)}</b> may match
+    <b>${clean(m.f.name)}</b> — keyword similarity: ${m.score}%</p>
+   `).join("")}
+   <small>Please verify the item manually. This is a basic matching demo, not an AI verification.</small>
+  </div>
+ ` : "";
+}
 
-    document.getElementById("matches").innerHTML =
-      output || "<p>No possible matches found yet.</p>";
-  }
+function addReport(type,nameId,descId,locationId){
+ const name=document.getElementById(nameId).value.trim();
+ const desc=document.getElementById(descId).value.trim();
+ const location=document.getElementById(locationId).value.trim();
+
+ if(!name||!desc||!location)return;
+
+ reports.unshift({
+  id:Date.now(),
+  type,
+  name,
+  desc,
+  location,
+  date:new Date().toLocaleDateString()
+ });
+
+ saveReports();
+ render();
+ document.getElementById(type+"Form").reset();
+ alert("Your report has been submitted successfully!");
+}
+
+document.getElementById("lostForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ addReport("lost","lostName","lostDesc","lostLocation");
+});
+
+document.getElementById("foundForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ addReport("found","foundName","foundDesc","foundLocation");
+});
+
+document.getElementById("searchBox").addEventListener("input",render);
+document.getElementById("filter").addEventListener("change",render);
+
+render();
 </script>
-
 </body>
 </html>
