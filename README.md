@@ -3,6 +3,9 @@ AI-powered Smart Campus Lost and Found System
 # 🔎 CampusFind AI – Smart Campus Lost & Found System
 
 ## 📌 Project Overview
+## Project Preview
+
+![CampusFind AI Dashboard](<CampusFind AI Lost & Found Dashboard.png>)
 CampusFind AI is a web-based Lost and Found management system designed to help college students report missing belongings and discover potentially matching found items.
 
 The system provides a simple platform where students can submit lost or found item reports and search existing reports.
